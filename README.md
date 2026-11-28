@@ -33,10 +33,19 @@
 
 ```bash
 flutter pub get
-flutter run -d android
+flutter devices
+flutter run
 ```
 
 برای اجرای وب، از `flutter run -d chrome` استفاده کنید. روی سیستم‌هایی که پروکسی دارند، اتصال WebSocket ابزار Flutter به `localhost` باید مستقیم برقرار شود.
+
+## فناوری‌ها و بسته‌ها
+
+- Flutter 3.50 و Dart 3.14
+- `material_ui` برای ویجت‌های Material در نسخه نصب‌شده Flutter
+- `flutter_localizations` برای پشتیبانی محلی‌سازی فارسی
+- `shared_preferences` برای نگهداری کارها و انتخاب تم
+- Vazirmatn برای تایپوگرافی فارسی
 
 ## آزمایش
 
@@ -66,6 +75,8 @@ android/, web/              فایل‌های بستر Flutter
 
 فونت Vazirmatn تحت مجوز SIL Open Font License است؛ متن مجوز در `assets/fonts/OFL.txt` قرار دارد.
 
+مخزن پروژه: [Alirezag10/roozaneh-flutter-todo](https://github.com/Alirezag10/roozaneh-flutter-todo)
+
 ## وضعیت اجرای این محیط
 
-`flutter analyze` و تست‌های Flutter اجرا شده‌اند. اجرای وب با Chrome نیز آغاز و برنامه به سرویس دیباگ متصل شد. شبیه‌ساز اندروید نصب است، ولی در این سیستم به علت نبود Android Emulator Hypervisor Driver اجرا نمی‌شود؛ بنابراین اجرای عملی روی اندروید در این محیط تأیید نشده است.
+`flutter pub get`، `flutter analyze`، `flutter test`، `flutter clean` و اجرای وب با Chrome با موفقیت انجام شده‌اند. ساخت نسخه دیباگ اندروید با `flutter build apk --debug` نیز موفق بوده و خروجی محلی آن در `build/app/outputs/flutter-apk/app-debug.apk` قرار دارد. پوشه `build/` طبق `.gitignore` وارد GitHub نمی‌شود. شبیه‌ساز اندروید نصب است، ولی در این سیستم به علت نبود Android Emulator Hypervisor Driver اجرا نمی‌شود؛ بنابراین اجرای عملی روی اندروید در این محیط تأیید نشده است.
