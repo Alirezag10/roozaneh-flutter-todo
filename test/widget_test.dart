@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:roozaneh/data/task_storage.dart';
 import 'package:roozaneh/main.dart';
+import 'package:roozaneh/models/task.dart';
+import 'package:roozaneh/widgets/task_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -82,5 +85,54 @@ void main() {
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
       ThemeMode.dark,
     );
+  });
+
+  testWidgets('undo returns a task to its original position and saves it', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final storage = TaskStorage(preferences);
+    await storage.save(const [
+      Task(id: '1', title: 'اول', description: ''),
+      Task(id: '2', title: 'دوم', description: ''),
+      Task(id: '3', title: 'سوم', description: ''),
+    ]);
+    await tester.pumpWidget(const RoozanehApp());
+    await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.ancestor(of: find.text('دوم'), matching: find.byType(Dismissible)),
+      const Offset(500, 0),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(storage.load().map((task) => task.title), ['اول', 'سوم']);
+
+    await tester.tap(find.text('بازگردانی'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<TaskTile>(find.byType(TaskTile))
+          .map((tile) => tile.task.title),
+      ['اول', 'دوم', 'سوم'],
+    );
+    expect(storage.load().map((task) => task.title), ['اول', 'دوم', 'سوم']);
+  });
+
+  testWidgets('corrupt saved data never appears as an empty list', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(TaskStorage.tasksKey, 'broken json');
+    await tester.pumpWidget(const RoozanehApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('داده‌ها بارگذاری نشد'), findsOneWidget);
+    expect(find.text('هنوز کاری ثبت نشده'), findsNothing);
+    expect(preferences.getString(TaskStorage.tasksKey), 'broken json');
   });
 }

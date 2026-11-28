@@ -173,7 +173,11 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             const Text('روزانه', style: TextStyle(fontWeight: FontWeight.bold)),
             Text(
-              '$_remaining کار باقی‌مانده',
+              _loading
+                  ? 'در حال بارگذاری...'
+                  : _loadFailed
+                  ? 'داده‌ها بارگذاری نشد'
+                  : '$_remaining کار باقی‌مانده',
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: colors.onSurfaceVariant),
             ),
